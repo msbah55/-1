@@ -292,7 +292,7 @@ const DEFAULTS = {
   socials:[],
   about:{title:'ركن هادئ',text:''},
   photos:[], videos:[], games:[], books:[],
-  settings:{defaultMode:'light',lockMode:false,themeIndex:-1,logoStretch:0,customOn:false,barFont:'',nameFont:'',nameSize:46,acc1:'#2f6df6',acc2:'#6ea8ff',glassAlpha:0,showThemeBtn:false,logoSize:30,topbarHide:true,showTopbar:true,showModeBtn:true,heroButtons:true,hideEmpty:false,gameLayout:'grid',bookLayout:'grid',fontMain:'Tajawal',fontHead:'Amiri',fontLogo:'Aref Ruqaa',photoLayout:'grid',videoLayout:'grid',cols:3,logoText:'𓆩✧𓆪 مصـــــ آلَفہنہآنہ ـــــباح 𓆩✧𓆪',footerText:'جميع الحقوق محفوظة.',sections:SECTIONS_DEFAULT}
+  settings:{defaultMode:'light',lockMode:false,themeIndex:-1,logoStretch:0,customOn:false,barFont:'',nameFont:'',nameSize:46,acc1:'#2f6df6',acc2:'#6ea8ff',glassAlpha:0,showThemeBtn:false,logoSize:30,topbarHide:true,tiltEffect:false,showTopbar:true,showModeBtn:true,heroButtons:true,hideEmpty:false,gameLayout:'grid',bookLayout:'grid',fontMain:'Tajawal',fontHead:'Amiri',fontLogo:'Aref Ruqaa',photoLayout:'grid',videoLayout:'grid',cols:3,logoText:'𓆩✧𓆪 مصـــــ آلَفہنہآنہ ـــــباح 𓆩✧𓆪',footerText:'جميع الحقوق محفوظة.',sections:SECTIONS_DEFAULT}
 };
 function normalize(v) {
   v = v || {}; if (!v.profile && (v.name || v.bio || v.fullName)) { const L = v, g = Array.isArray(L.gallery) ? L.gallery : []; v = { profile: { avatar: L.avatar || '', name: L.name || '', title: L.title || '', bio: L.bio || '', fullName: L.fullName || '', education: L.education || '', residence: L.residence || '', status: L.status || '', skills: L.skills || '' },
@@ -317,7 +317,7 @@ function curDark() { const s = data.settings; if (userMode == null || baseMode !
 function applyTheme() {
   const s = data.settings, i0 = (!s.lockMode && userTheme != null && baseTheme === curBaseT()) ? userTheme : (s.themeIndex == null ? -1 : s.themeIndex), i = Math.min(THEME_COUNT - 1, Math.max(-1, i0)), v = themeVars(i), dark = curDark(), st = document.documentElement.style;
   document.body.classList.toggle('dark-mode', dark);
-  st.setProperty('--bg3', dark ? v.dbg3 : v.bg3); st.setProperty('--bg1', dark ? v.dbg1 : v.bg1); st.setProperty('--bg2', dark ? v.dbg2 : v.bg2); let a1 = (dark && v.daccent) || v.accent, a2 = (dark && v.daccent2) || v.accent2; if (s.customOn) { a1 = s.acc1 || a1; a2 = s.acc2 || a2; } st.setProperty('--accent', a1); st.setProperty('--accent2', a2); document.body.classList.toggle('tdef', i < 0); { const on = s.showTopbar !== false; $('topbar').style.display = on ? '' : 'none'; document.body.classList.toggle('notb', !on); }
+  st.setProperty('--bg3', dark ? v.dbg3 : v.bg3); st.setProperty('--bg1', dark ? v.dbg1 : v.bg1); st.setProperty('--bg2', dark ? v.dbg2 : v.bg2); let a1 = (dark && v.daccent) || v.accent, a2 = (dark && v.daccent2) || v.accent2; if (s.customOn) { a1 = s.acc1 || a1; a2 = s.acc2 || a2; } st.setProperty('--accent', a1); st.setProperty('--accent2', a2); document.body.classList.toggle('tdef', i < 0); if (s.tiltEffect !== true) { const hh = document.querySelector('.hero'); if (hh) { hh.style.transform = ''; hh.style.transition = ''; } } { const on = s.showTopbar !== false; $('topbar').style.display = on ? '' : 'none'; document.body.classList.toggle('notb', !on); }
   const ga = parseFloat(s.glassAlpha) || 0, bs = document.body.style; if (ga > 0) { bs.setProperty('--glass', 'rgba(255,255,255,' + (ga / 100) + ')'); bs.setProperty('--glass-strong', 'rgba(255,255,255,' + Math.min(.9, ga / 100 * 1.8) + ')'); } else { bs.removeProperty('--glass'); bs.removeProperty('--glass-strong'); }
   document.querySelector('meta[name=theme-color]').content = dark ? '#050506' : '#f8faff';
   $('modeBtn').innerHTML = $('modeFloat').innerHTML = dark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>'; $('modeFloat').style.display = s.showTopbar === false ? 'flex' : 'none';
@@ -401,7 +401,7 @@ function bind3D() {
   setTimeout(() => document.querySelectorAll('.t3d.rv:not(.in)').forEach(e => e.classList.add('in')), 2500);
   document.querySelectorAll('.t3d').forEach(el => {
     if (!el._b) { el._b = 1; el.classList.add('rv'); if (io) io.observe(el); else el.classList.add('in');
-      if (el.dataset.tilt) { el.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || !el.classList.contains('in')) return; const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      if (el.dataset.tilt) { el.addEventListener('pointermove', e => { if (data.settings.tiltEffect !== true || e.pointerType === 'touch' || !el.classList.contains('in')) return; const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
           el.style.transition = 'transform .08s'; el.style.transform = `perspective(900px) rotateY(${(x - .5) * -10}deg) rotateX(${(y - .5) * 10}deg) translateZ(14px)`; el.style.setProperty('--gx', x * 100 + '%'); el.style.setProperty('--gy', y * 100 + '%'); });
         el.addEventListener('pointerleave', () => { el.style.transition = ''; el.style.transform = ''; }); } } });
 }
@@ -410,7 +410,7 @@ function onScroll() { const y = window.pageYOffset || document.documentElement.s
   if (y > lastY + 4 && y > 80) tb.classList.add('hide'); else if (y < lastY - 4 || y < 80) tb.classList.remove('hide');
   lastY = y; if (!ticking) { ticking = true; requestAnimationFrame(() => { $('orb1').style.transform = `translate3d(0,${y * .12}px,0)`; $('orb2').style.transform = `translate3d(0,${-y * .08}px,0)`; ticking = false; }); } }
 addEventListener('scroll', onScroll, { passive: true }); document.addEventListener('scroll', onScroll, { passive: true });
-addEventListener('deviceorientation', e => { if (e.gamma == null) return; const h = document.querySelector('.hero'); if (h && h.classList.contains('in') && !h.matches(':hover')) h.style.transform = `perspective(900px) rotateY(${Math.max(-8, Math.min(8, e.gamma / 6))}deg) rotateX(${Math.max(-8, Math.min(8, (e.beta - 50) / -8))}deg)`; }, { passive: true });
+addEventListener('deviceorientation', e => { if (e.gamma == null || data.settings.tiltEffect !== true) return; const h = document.querySelector('.hero'); if (h && h.classList.contains('in') && !h.matches(':hover')) h.style.transform = `perspective(900px) rotateY(${Math.max(-8, Math.min(8, e.gamma / 6))}deg) rotateX(${Math.max(-8, Math.min(8, (e.beta - 50) / -8))}deg)`; }, { passive: true });
 /* cloud */
 async function initCloud() {
   if (DEMO) return;
